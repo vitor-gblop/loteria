@@ -1,7 +1,7 @@
 @import url(./keyframes.css);
 @import url(./colors.css);
 @import url(./utils.css);
-@import url(./components/header.css);
+@import url(./components/buttons.css);
 
 * {
   margin: 0;
@@ -124,40 +124,7 @@ header {
   background-color: #ccc; /* Cinza para erros na visualização */
 }
 
-/* Botões */
-.btn {
-  width: 100%;
-  padding: 15px;
-  border: none;
-  border-radius: 8px;
-  font-size: 1rem;
-  font-weight: bold;
-  cursor: pointer;
-  margin-top: 10px;
-  text-transform: uppercase;
-}
 
-.btn-primary {
-  background-color: var(--secondary);
-  color: var(--white);
-}
-
-.btn-primary:disabled {
-  background-color: #ccc;
-  cursor: not-allowed;
-}
-
-.btn-claim {
-  background-color: #27ae60; /* Verde brilhante */
-  color: white;
-  animation: pulse 2s infinite;
-}
-
-.btn-outline {
-  background: transparent;
-  border: 2px solid var(--secondary);
-  color: var(--secondary);
-}
 
 /* Tela 2: Histórico */
 .section-title {
@@ -174,7 +141,10 @@ header {
   margin-bottom: 10px;
   border-left: 5px solid var(--gray);
   cursor: pointer;
+
   display: flex;
+  gap: 20px;
+
   justify-content: space-between;
   align-items: center;
 }

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>App de Apostas</title>
 
-    <link rel="stylesheet" href="styles/main.css" />
+    <link rel="stylesheet" href="src/styles/main.css" />
   </head>
 
   <body>
@@ -41,6 +41,14 @@
             disabled
           >
             Apostar
+          </button>
+
+          <button
+            class="btn btn-primary"
+            id="btn-place-bet"
+            onclick="toggleNumbers()"
+          >
+            Selecionar aleatoriamente
           </button>
         </div>
       </div>
@@ -123,6 +131,8 @@
         </div>
       </div>
     </div>
-    <script src="src/features/js.js"></script>
+    <script src="src/features/main.js"></script>
+    <script src="src/features/navegacao.js"></script>
+    <script src="src/features/sortear.js"></script> 
   </body>
 </html>
