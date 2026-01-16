@@ -1,0 +1,238 @@
+@import url(./keyframes.css);
+@import url(./colors.css);
+@import url(./utils.css);
+@import url(./components/header.css);
+
+* {
+  margin: 0;
+  scroll-behavior: smooth;
+}
+
+/* --- CSS: Estilização Visual --- */
+:root {
+  --primary: #f8931f; /* Laranja Caixa */
+  --secondary: #006837; /* Verde Caixa */
+  --bg: #f4f4f4;
+  --text: #333;
+  --white: #ffffff;
+  --gray: #e0e0e0;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+  background-color: #222;
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+/* Container que simula o celular */
+#app-container {
+  width: 100%;
+  max-width: 400px;
+  background-color: var(--bg);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+}
+
+/* Header */
+header {
+  background-color: var(--secondary);
+  color: var(--white);
+  padding: 15px;
+  text-align: center;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.balance-badge {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 5px 10px;
+  border-radius: 15px;
+  font-size: 0.85rem;
+}
+
+/* Telas (Screens) */
+.screen {
+  display: none; /* Esconde todas por padrão */
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  flex-direction: column;
+}
+
+.screen.active {
+  display: flex; /* Mostra a ativa */
+}
+
+/* Tela 1: Aposta */
+.info-box {
+  background: var(--white);
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  text-align: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.grid-balls {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.ball {
+  aspect-ratio: 1;
+  background: var(--white);
+  border: 1px solid var(--gray);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.ball.selected {
+  background-color: var(--primary);
+  color: var(--white);
+  border-color: var(--primary);
+  transform: scale(1.1);
+}
+
+.ball.result-match {
+  background-color: var(--secondary); /* Verde para acertos */
+  color: white;
+}
+
+.ball.result-miss {
+  background-color: #ccc; /* Cinza para erros na visualização */
+}
+
+/* Botões */
+.btn {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 10px;
+  text-transform: uppercase;
+}
+
+.btn-primary {
+  background-color: var(--secondary);
+  color: var(--white);
+}
+
+.btn-primary:disabled {
+  background-color: #ccc;
+  cursor: not-allowed;
+}
+
+.btn-claim {
+  background-color: #27ae60; /* Verde brilhante */
+  color: white;
+  animation: pulse 2s infinite;
+}
+
+.btn-outline {
+  background: transparent;
+  border: 2px solid var(--secondary);
+  color: var(--secondary);
+}
+
+/* Tela 2: Histórico */
+.section-title {
+  font-size: 0.9rem;
+  color: #666;
+  margin: 10px 0 5px 0;
+  text-transform: uppercase;
+}
+
+.bet-card {
+  background: var(--white);
+  padding: 15px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  border-left: 5px solid var(--gray);
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.bet-card.pending {
+  border-left-color: var(--primary);
+}
+.bet-card.won {
+  border-left-color: #27ae60;
+}
+.bet-card.lost {
+  border-left-color: #c0392b;
+}
+
+/* Navigation Bottom Bar */
+.nav-bar {
+  background: var(--white);
+  display: flex;
+  border-top: 1px solid #ddd;
+}
+
+.nav-item {
+  flex: 1;
+  padding: 15px;
+  text-align: center;
+  cursor: pointer;
+  color: #999;
+  font-size: 0.8rem;
+}
+
+.nav-item.active {
+  color: var(--secondary);
+  font-weight: bold;
+  border-top: 3px solid var(--secondary);
+}
+
+/* Utilitários */
+.hidden {
+  display: none !important;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Simulação Admin */
+#admin-panel {
+  background: #333;
+  color: white;
+  padding: 5px;
+  text-align: center;
+  font-size: 0.7rem;
+}

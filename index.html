@@ -1,692 +1,128 @@
 <!DOCTYPE html>
 <html lang="pt-br">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>App de Apostas</title>
-        <style>
-            /* --- CSS: Estilização Visual --- */
-            :root {
-                --primary: #f8931f; /* Laranja Caixa */
-                --secondary: #006837; /* Verde Caixa */
-                --bg: #f4f4f4;
-                --text: #333;
-                --white: #ffffff;
-                --gray: #e0e0e0;
-            }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>App de Apostas</title>
 
-            * {
-                box-sizing: border-box;
-                margin: 0;
-                padding: 0;
-                font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-            }
+    <link rel="stylesheet" href="styles/main.css" />
+  </head>
 
-            body {
-                background-color: #222;
-                display: flex;
-                justify-content: center;
-                min-height: 100vh;
-            }
+  <body>
+    <div id="app-container">
+      <div id="admin-panel">
+        DEV MODE:
+        <button onclick="simularSorteio()">Simular Sorteio (20:00)</button>
+      </div>
 
-            /* Container que simula o celular */
-            #app-container {
-                width: 100%;
-                max-width: 400px;
-                background-color: var(--bg);
-                position: relative;
-                overflow: hidden;
-                display: flex;
-                flex-direction: column;
-                height: 100vh;
-                box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
-            }
+      <header>
+        <div id="page-title">Loteria</div>
+        <div class="balance-badge">
+          Saldo: R$ <span id="user-balance">100.00</span>
+        </div>
+      </header>
 
-            /* Header */
-            header {
-                background-color: var(--secondary);
-                color: var(--white);
-                padding: 15px;
-                text-align: center;
-                box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-            }
-
-            .balance-badge {
-                background: rgba(255, 255, 255, 0.2);
-                padding: 5px 10px;
-                border-radius: 15px;
-                font-size: 0.85rem;
-            }
-
-            /* Telas (Screens) */
-            .screen {
-                display: none; /* Esconde todas por padrão */
-                flex: 1;
-                padding: 20px;
-                overflow-y: auto;
-                flex-direction: column;
-            }
-
-            .screen.active {
-                display: flex; /* Mostra a ativa */
-            }
-
-            /* Tela 1: Aposta */
-            .info-box {
-                background: var(--white);
-                padding: 15px;
-                border-radius: 8px;
-                margin-bottom: 20px;
-                text-align: center;
-                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-            }
-
-            .grid-balls {
-                display: grid;
-                grid-template-columns: repeat(5, 1fr);
-                gap: 10px;
-                margin-bottom: 20px;
-            }
-
-            .ball {
-                aspect-ratio: 1;
-                background: var(--white);
-                border: 1px solid var(--gray);
-                border-radius: 50%;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-weight: bold;
-                color: var(--text);
-                cursor: pointer;
-                transition: all 0.2s;
-            }
-
-            .ball.selected {
-                background-color: var(--primary);
-                color: var(--white);
-                border-color: var(--primary);
-                transform: scale(1.1);
-            }
-
-            .ball.result-match {
-                background-color: var(--secondary); /* Verde para acertos */
-                color: white;
-            }
-
-            .ball.result-miss {
-                background-color: #ccc; /* Cinza para erros na visualização */
-            }
-
-            /* Botões */
-            .btn {
-                width: 100%;
-                padding: 15px;
-                border: none;
-                border-radius: 8px;
-                font-size: 1rem;
-                font-weight: bold;
-                cursor: pointer;
-                margin-top: 10px;
-                text-transform: uppercase;
-            }
-
-            .btn-primary {
-                background-color: var(--secondary);
-                color: var(--white);
-            }
-
-            .btn-primary:disabled {
-                background-color: #ccc;
-                cursor: not-allowed;
-            }
-
-            .btn-claim {
-                background-color: #27ae60; /* Verde brilhante */
-                color: white;
-                animation: pulse 2s infinite;
-            }
-
-            .btn-outline {
-                background: transparent;
-                border: 2px solid var(--secondary);
-                color: var(--secondary);
-            }
-
-            /* Tela 2: Histórico */
-            .section-title {
-                font-size: 0.9rem;
-                color: #666;
-                margin: 10px 0 5px 0;
-                text-transform: uppercase;
-            }
-
-            .bet-card {
-                background: var(--white);
-                padding: 15px;
-                border-radius: 8px;
-                margin-bottom: 10px;
-                border-left: 5px solid var(--gray);
-                cursor: pointer;
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-            }
-
-            .bet-card.pending {
-                border-left-color: var(--primary);
-            }
-            .bet-card.won {
-                border-left-color: #27ae60;
-            }
-            .bet-card.lost {
-                border-left-color: #c0392b;
-            }
-
-            /* Navigation Bottom Bar */
-            .nav-bar {
-                background: var(--white);
-                display: flex;
-                border-top: 1px solid #ddd;
-            }
-
-            .nav-item {
-                flex: 1;
-                padding: 15px;
-                text-align: center;
-                cursor: pointer;
-                color: #999;
-                font-size: 0.8rem;
-            }
-
-            .nav-item.active {
-                color: var(--secondary);
-                font-weight: bold;
-                border-top: 3px solid var(--secondary);
-            }
-
-            /* Utilitários */
-            .hidden {
-                display: none !important;
-            }
-
-            @keyframes pulse {
-                0% {
-                    transform: scale(1);
-                }
-                50% {
-                    transform: scale(1.02);
-                }
-                100% {
-                    transform: scale(1);
-                }
-            }
-
-            /* Simulação Admin */
-            #admin-panel {
-                background: #333;
-                color: white;
-                padding: 5px;
-                text-align: center;
-                font-size: 0.7rem;
-            }
-        </style>
-    </head>
-    <body>
-        <div id="app-container">
-            <div id="admin-panel">
-                DEV MODE:
-                <button onclick="simularSorteio()">
-                    Simular Sorteio (20:00)
-                </button>
-            </div>
-
-            <header>
-                <div id="page-title">Loteria</div>
-                <div class="balance-badge">
-                    Saldo: R$ <span id="user-balance">100.00</span>
-                </div>
-            </header>
-
-            <div id="screen-bet" class="screen active">
-                <div class="info-box">
-                    <h3>Próximo sorteio 20:00</h3>
-                    <p style="font-size: 0.9rem; color: #666">
-                        Escolha 5 números
-                    </p>
-                </div>
-
-                <div class="grid-balls" id="bet-grid"></div>
-
-                <div style="margin-top: auto">
-                    <div
-                        class="info-box"
-                        style="padding: 10px; margin-bottom: 10px"
-                    >
-                        Custo da aposta: <strong>R$ 5,00</strong>
-                    </div>
-                    <button
-                        class="btn btn-primary"
-                        id="btn-place-bet"
-                        onclick="realizarAposta()"
-                        disabled
-                    >
-                        Apostar
-                    </button>
-                </div>
-            </div>
-
-            <div id="screen-history" class="screen">
-                <div class="section-title">Apostas Atuais (Aguardando)</div>
-                <div id="list-current-bets">
-                    <p style="text-align: center; color: #999; padding: 20px">
-                        Nenhuma aposta pendente.
-                    </p>
-                </div>
-
-                <div class="section-title">Apostas Antigas</div>
-                <div id="list-past-bets"></div>
-            </div>
-
-            <div id="screen-details" class="screen">
-                <button
-                    onclick="navTo('screen-history')"
-                    style="
-                        margin-bottom: 10px;
-                        background: none;
-                        border: none;
-                        color: #666;
-                    "
-                >
-                    &larr; Voltar
-                </button>
-
-                <div id="winner-banner" class="hidden">
-                    <div
-                        class="info-box"
-                        style="border: 2px solid #27ae60; background: #e8f8f5"
-                    >
-                        <h2 style="color: #27ae60">VOCÊ GANHOU!</h2>
-                        <p>Prêmio: R$ <span id="prize-amount">0,00</span></p>
-                    </div>
-                    <button
-                        id="btn-redeem"
-                        class="btn btn-claim"
-                        onclick="resgatarPremio()"
-                    >
-                        RESGATAR PRÊMIO
-                    </button>
-                </div>
-
-                <div class="info-box">
-                    <h4>Sua Aposta</h4>
-                    <div
-                        class="grid-balls"
-                        id="detail-my-numbers"
-                        style="
-                            margin-top: 10px;
-                            grid-template-columns: repeat(5, 1fr);
-                        "
-                    ></div>
-                </div>
-
-                <div class="info-box" id="drawn-numbers-box">
-                    <h4>Números Sorteados</h4>
-                    <div
-                        class="grid-balls"
-                        id="detail-drawn-numbers"
-                        style="
-                            margin-top: 10px;
-                            grid-template-columns: repeat(5, 1fr);
-                        "
-                    ></div>
-                    <p
-                        id="draw-status"
-                        style="
-                            margin-top: 10px;
-                            color: #666;
-                            font-style: italic;
-                        "
-                    ></p>
-                </div>
-            </div>
-
-            <div class="nav-bar">
-                <div
-                    class="nav-item active"
-                    onclick="navTo('screen-bet')"
-                    id="nav-bet"
-                >
-                    Apostar
-                </div>
-                <div
-                    class="nav-item"
-                    onclick="navTo('screen-history')"
-                    id="nav-history"
-                >
-                    Minhas Apostas
-                </div>
-            </div>
+      <div id="screen-bet" class="screen active">
+        <div class="info-box">
+          <h3>Próximo sorteio 20:00</h3>
+          <p style="font-size: 0.9rem; color: #666">Escolha 5 números</p>
         </div>
 
-        <script>
-            /* --- LÓGICA JAVASCRIPT --- */
+        <div class="grid-balls" id="bet-grid"></div>
 
-            // Estado da Aplicação
-            const state = {
-                balance: 100.0,
-                betCost: 5.0,
-                selectedNumbers: [],
-                bets: [], // { id, numbers, status: 'pending'|'finished', drawnNumbers: [], winAmount: 0, redeemed: false }
-                currentBetId: 0,
-            };
+        <div style="margin-top: auto">
+          <div class="info-box" style="padding: 10px; margin-bottom: 10px">
+            Custo da aposta: <strong>R$ 5,00</strong>
+          </div>
+          <button
+            class="btn btn-primary"
+            id="btn-place-bet"
+            onclick="realizarAposta()"
+            disabled
+          >
+            Apostar
+          </button>
+        </div>
+      </div>
 
-            // Inicialização
-            document.addEventListener("DOMContentLoaded", () => {
-                renderBetGrid();
-                updateBalanceDisplay();
-            });
+      <div id="screen-history" class="screen">
+        <div class="section-title">Apostas Atuais (Aguardando)</div>
+        <div id="list-current-bets">
+          <p style="text-align: center; color: #999; padding: 20px">
+            Nenhuma aposta pendente.
+          </p>
+        </div>
 
-            // --- Funções de Navegação ---
-            function navTo(screenId) {
-                // Remove active de todas as telas
-                document
-                    .querySelectorAll(".screen")
-                    .forEach((el) => el.classList.remove("active"));
-                // Adiciona active na tela desejada
-                document.getElementById(screenId).classList.add("active");
+        <div class="section-title">Apostas Antigas</div>
+        <div id="list-past-bets"></div>
+      </div>
 
-                // Atualiza Nav Bar
-                document
-                    .querySelectorAll(".nav-item")
-                    .forEach((el) => el.classList.remove("active"));
-                if (screenId === "screen-bet")
-                    document.getElementById("nav-bet").classList.add("active");
-                if (screenId === "screen-history") {
-                    document
-                        .getElementById("nav-history")
-                        .classList.add("active");
-                    renderHistory();
-                }
-            }
+      <div id="screen-details" class="screen">
+        <button
+          onclick="navTo('screen-history')"
+          style="
+            margin-bottom: 10px;
+            background: none;
+            border: none;
+            color: #666;
+          "
+        >
+          &larr; Voltar
+        </button>
 
-            // --- Lógica da Tela de Aposta ---
-            function renderBetGrid() {
-                const grid = document.getElementById("bet-grid");
-                grid.innerHTML = "";
-                for (let i = 1; i <= 30; i++) {
-                    const ball = document.createElement("div");
-                    ball.className = "ball";
-                    ball.innerText = i;
-                    ball.onclick = () => toggleNumber(i, ball);
-                    grid.appendChild(ball);
-                }
-            }
+        <div id="winner-banner" class="hidden">
+          <div
+            class="info-box"
+            style="border: 2px solid #27ae60; background: #e8f8f5"
+          >
+            <h2 style="color: #27ae60">VOCÊ GANHOU!</h2>
+            <p>Prêmio: R$ <span id="prize-amount">0,00</span></p>
+          </div>
+          <button
+            id="btn-redeem"
+            class="btn btn-claim"
+            onclick="resgatarPremio()"
+          >
+            RESGATAR PRÊMIO
+          </button>
+        </div>
 
-            function toggleNumber(num, element) {
-                const index = state.selectedNumbers.indexOf(num);
+        <div class="info-box">
+          <h4>Sua Aposta</h4>
+          <div
+            class="grid-balls"
+            id="detail-my-numbers"
+            style="margin-top: 10px; grid-template-columns: repeat(5, 1fr)"
+          ></div>
+        </div>
 
-                if (index > -1) {
-                    // Remove se já existe
-                    state.selectedNumbers.splice(index, 1);
-                    element.classList.remove("selected");
-                } else {
-                    // Adiciona se não existe (max 5)
-                    if (state.selectedNumbers.length < 5) {
-                        state.selectedNumbers.push(num);
-                        element.classList.add("selected");
-                    } else {
-                        alert("Você só pode escolher 5 números!");
-                    }
-                }
+        <div class="info-box" id="drawn-numbers-box">
+          <h4>Números Sorteados</h4>
+          <div
+            class="grid-balls"
+            id="detail-drawn-numbers"
+            style="margin-top: 10px; grid-template-columns: repeat(5, 1fr)"
+          ></div>
+          <p
+            id="draw-status"
+            style="margin-top: 10px; color: #666; font-style: italic"
+          ></p>
+        </div>
+      </div>
 
-                // Habilitar botão se tiver 5 números
-                const btn = document.getElementById("btn-place-bet");
-                btn.disabled = state.selectedNumbers.length !== 5;
-            }
-
-            function realizarAposta() {
-                if (state.balance < state.betCost) {
-                    alert("Saldo insuficiente!");
-                    return;
-                }
-
-                // Debitar saldo
-                state.balance -= state.betCost;
-                updateBalanceDisplay();
-
-                // Salvar aposta
-                const newBet = {
-                    id: Date.now(),
-                    numbers: [...state.selectedNumbers].sort((a, b) => a - b),
-                    status: "pending", // pendente, ganhou, perdeu
-                    drawnNumbers: null,
-                    winAmount: 0,
-                    redeemed: false,
-                    date: new Date().toLocaleTimeString(),
-                };
-                state.bets.unshift(newBet); // Adiciona no começo da lista
-
-                // Resetar UI
-                state.selectedNumbers = [];
-                document
-                    .querySelectorAll(".ball.selected")
-                    .forEach((el) => el.classList.remove("selected"));
-                document.getElementById("btn-place-bet").disabled = true;
-
-                alert("Aposta realizada com sucesso!");
-                navTo("screen-history");
-            }
-
-            // --- Lógica da Tela de Histórico ---
-            function renderHistory() {
-                const currentList =
-                    document.getElementById("list-current-bets");
-                const pastList = document.getElementById("list-past-bets");
-
-                currentList.innerHTML = "";
-                pastList.innerHTML = "";
-
-                const pendingBets = state.bets.filter(
-                    (b) => b.status === "pending"
-                );
-                const finishedBets = state.bets.filter(
-                    (b) => b.status !== "pending"
-                );
-
-                // Render Pendentes
-                if (pendingBets.length === 0)
-                    currentList.innerHTML =
-                        '<p style="text-align:center; color:#999; padding:10px;">Sem apostas ativas.</p>';
-                pendingBets.forEach((bet) => {
-                    currentList.appendChild(createBetCard(bet));
-                });
-
-                // Render Antigas
-                if (finishedBets.length === 0)
-                    pastList.innerHTML =
-                        '<p style="text-align:center; color:#999; padding:10px;">Histórico vazio.</p>';
-                finishedBets.forEach((bet) => {
-                    pastList.appendChild(createBetCard(bet));
-                });
-            }
-
-            function createBetCard(bet) {
-                const div = document.createElement("div");
-                let statusClass =
-                    bet.status === "pending"
-                        ? "pending"
-                        : bet.winAmount > 0
-                        ? "won"
-                        : "lost";
-                let statusText =
-                    bet.status === "pending"
-                        ? "Aguardando Sorteio"
-                        : bet.winAmount > 0
-                        ? `GANHOU R$ ${bet.winAmount}`
-                        : "Não premiado";
-
-                if (bet.redeemed) statusText = "RESGATADO";
-
-                div.className = `bet-card ${statusClass}`;
-                div.innerHTML = `
-            <div>
-                <strong>${bet.numbers.join(" - ")}</strong><br>
-                <small>${bet.date}</small>
-            </div>
-            <div style="text-align:right; font-size:0.8rem; font-weight:bold;">
-                ${statusText} <br> >
-            </div>
-        `;
-                div.onclick = () => openDetails(bet.id);
-                return div;
-            }
-
-            // --- Lógica da Tela de Detalhes / Resgate ---
-            let currentViewingBetId = null;
-
-            function openDetails(betId) {
-                currentViewingBetId = betId;
-                const bet = state.bets.find((b) => b.id === betId);
-                if (!bet) return;
-
-                navTo("screen-details");
-
-                // Renderizar meus números
-                const myNumbersContainer =
-                    document.getElementById("detail-my-numbers");
-                myNumbersContainer.innerHTML = "";
-
-                // Renderizar números sorteados (se houver)
-                const drawnContainer = document.getElementById(
-                    "detail-drawn-numbers"
-                );
-                drawnContainer.innerHTML = "";
-                const winnerBanner = document.getElementById("winner-banner");
-                const drawStatus = document.getElementById("draw-status");
-
-                if (bet.status === "pending") {
-                    winnerBanner.classList.add("hidden");
-                    drawStatus.innerText = "Sorteio às 20:00";
-                    drawnContainer.innerHTML =
-                        '<div style="grid-column: span 5; text-align:center; color:#ccc;">? ? ? ? ?</div>';
-
-                    // Apenas mostra os numeros escolhidos sem cor de resultado
-                    bet.numbers.forEach((n) => {
-                        const b = document.createElement("div");
-                        b.className = "ball selected"; // apenas visual
-                        b.innerText = n;
-                        myNumbersContainer.appendChild(b);
-                    });
-                } else {
-                    // Sorteio realizado
-                    drawStatus.innerText = "Sorteio realizado";
-
-                    // Mostrar banner se ganhou e não resgatou
-                    if (bet.winAmount > 0 && !bet.redeemed) {
-                        winnerBanner.classList.remove("hidden");
-                        document.getElementById("prize-amount").innerText =
-                            bet.winAmount.toFixed(2);
-                    } else {
-                        winnerBanner.classList.add("hidden");
-                    }
-
-                    // Renderizar Meus Numeros com highlight de acerto
-                    bet.numbers.forEach((n) => {
-                        const b = document.createElement("div");
-                        const isMatch = bet.drawnNumbers.includes(n);
-                        b.className = `ball ${
-                            isMatch ? "result-match" : "result-miss"
-                        }`;
-                        b.innerText = n;
-                        myNumbersContainer.appendChild(b);
-                    });
-
-                    // Renderizar Numeros do Sorteio
-                    bet.drawnNumbers.forEach((n) => {
-                        const b = document.createElement("div");
-                        b.className = "ball";
-                        b.innerText = n;
-                        drawnContainer.appendChild(b);
-                    });
-                }
-            }
-
-            function resgatarPremio() {
-                const bet = state.bets.find(
-                    (b) => b.id === currentViewingBetId
-                );
-                if (bet && bet.winAmount > 0 && !bet.redeemed) {
-                    state.balance += bet.winAmount;
-                    bet.redeemed = true;
-                    updateBalanceDisplay();
-                    alert(
-                        `Parabéns! R$ ${bet.winAmount} adicionados à sua conta.`
-                    );
-                    openDetails(currentViewingBetId); // Atualiza tela
-                }
-            }
-
-            // --- Utilitários ---
-            function updateBalanceDisplay() {
-                document.getElementById("user-balance").innerText =
-                    state.balance.toFixed(2);
-            }
-
-            // --- SIMULAÇÃO DE BACKEND (SORTEIO) ---
-            function simularSorteio() {
-                // Gerar 5 números aleatórios únicos entre 1 e 30
-                const drawn = [];
-                while (drawn.length < 5) {
-                    const r = Math.floor(Math.random() * 30) + 1;
-                    if (drawn.indexOf(r) === -1) drawn.push(r);
-                }
-                drawn.sort((a, b) => a - b);
-
-                // Processar todas as apostas pendentes
-                let processedCount = 0;
-                state.bets.forEach((bet) => {
-                    if (bet.status === "pending") {
-                        bet.drawnNumbers = drawn;
-
-                        // Calcular acertos
-                        const matches = bet.numbers.filter((n) =>
-                            drawn.includes(n)
-                        ).length;
-
-                        // Regra simples de prêmio
-                        if (matches >= 3) {
-                            bet.winAmount = matches * 100; // Ex: 3 acertos = 300 reais
-                        } else {
-                            bet.winAmount = 0;
-                        }
-
-                        bet.status = "finished";
-                        processedCount++;
-                    }
-                });
-
-                if (processedCount > 0) {
-                    alert(
-                        `Sorteio Realizado!\nNúmeros: ${drawn.join(
-                            "-"
-                        )}\n${processedCount} apostas conferidas.`
-                    );
-                    // Se estiver na tela de histórico, atualizar
-                    if (
-                        document
-                            .getElementById("screen-history")
-                            .classList.contains("active")
-                    ) {
-                        renderHistory();
-                    }
-                } else {
-                    alert("Não há apostas pendentes para sortear.");
-                }
-            }
-        </script>
-    </body>
+      <div class="nav-bar">
+        <div class="nav-item active" onclick="navTo('screen-bet')" id="nav-bet">
+          Apostar
+        </div>
+        <div
+          class="nav-item"
+          onclick="navTo('screen-history')"
+          id="nav-history"
+        >
+          Minhas Apostas
+        </div>
+      </div>
+    </div>
+    <script src="src/features/js.js"></script>
+  </body>
 </html>
